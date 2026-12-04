@@ -1,46 +1,36 @@
 package com.skillhub.model;
 
-import java.time.LocalDateTime;
+import java.io.Serializable;
+import java.time.LocalDate;
 
-/**
- * Student profile linked to a User (role=STUDENT).
- * One User -> One Student (1:1).
- * Includes a human-readable student number (e.g., STU1000).
- */
-public class Student {
+public final class Student implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private final String id;
+    private final String fullName;
+    private final String username;
+    private final String programmeInterest;
+    private final LocalDate registeredOn;
+    private volatile String email;
+    private volatile String phone;
 
-    private String id;              // UUID
-    private String userId;          // FK to User.id (unique)
-    private String studentNumber;   // unique, e.g., "STU1000"
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-
-    public Student() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+    public Student(String id, String fullName, String email, String phone,
+                   String programmeInterest, String username, LocalDate registeredOn) {
+        this.id = id;
+        this.fullName = fullName;
+        this.email = email;
+        this.phone = phone;
+        this.programmeInterest = programmeInterest;
+        this.username = username;
+        this.registeredOn = registeredOn;
     }
 
-    // Getters & Setters
     public String getId() { return id; }
-    public void setId(String id) { this.id = id; touch(); }
-
-    public String getUserId() { return userId; }
-    public void setUserId(String userId) { this.userId = userId; touch(); }
-
-    public String getStudentNumber() { return studentNumber; }
-    public void setStudentNumber(String studentNumber) { this.studentNumber = studentNumber; touch(); }
-
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-
-    private void touch() {
-        this.updatedAt = LocalDateTime.now();
-    }
-
-    @Override
-    public String toString() {
-        return "Student{id='" + id + "', userId='" + userId + "', studentNumber='" + studentNumber + "'}";
-    }
+    public String getFullName() { return fullName; }
+    public String getUsername() { return username; }
+    public String getProgrammeInterest() { return programmeInterest; }
+    public LocalDate getRegisteredOn() { return registeredOn; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
 }

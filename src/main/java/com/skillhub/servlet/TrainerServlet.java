@@ -1,137 +1,70 @@
 package com.skillhub.servlet;
 
 import com.skillhub.model.Course;
+import com.skillhub.model.Role;
 import com.skillhub.model.Trainer;
 import com.skillhub.model.User;
-import com.skillhub.service.CourseService;
-import com.skillhub.service.TrainerService;
-import com.skillhub.store.CourseStore;
-import com.skillhub.store.TrainerStore;
-import com.skillhub.util.Constants;
-import com.skillhub.util.CsrfUtil;
-import jakarta.servlet.ServletContext;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+import com.skillhub.store.DataStore;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 
-/**
- * Trainer Servlet: trainer dashboard and assigned courses.
- * <p>
- * URL patterns: {@code /trainer/*}
- * <ul>
- *   <li>{@code GET /trainer/dashboard}     → trainer dashboard with stats</li>
- *   <li>{@code GET /trainer/courses}       → list assigned courses</li>
- * </ul>
- */
-@WebServlet(name = "TrainerServlet", urlPatterns = {"/trainer/*"})
-public class TrainerServlet extends HttpServlet {
+/** Trainer directory, programme assignments, and (admin) trainer creation / assignment (maps to /trainers). */
+public class TrainerServlet extends BaseServlet {
 
-    private TrainerService trainerService;
-    private CourseService courseService;
+    private static final long serialVersionUID = 1L;
 
     @Override
-    public void init() throws ServletException {
-        ServletContext ctx = getServletContext();
-        TrainerStore trainerStore = (TrainerStore) ctx.getAttribute(Constants.APP_TRAINER_STORE);
-        CourseStore courseStore = (CourseStore) ctx.getAttribute(Constants.APP_COURSE_STORE);
-        this.trainerService = new TrainerService(trainerStore, (com.skillhub.store.UserStore) ctx.getAttribute(Constants.APP_USER_STORE));
-        this.courseService = new CourseService(courseStore, trainerStore);
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        DataStore st = store();
+        Map<String, List<Course>> byTrainer = new HashMap<>();
+        for (Trainer t : st.getTrainers()) {
+            byTrainer.put(t.getId(), st.coursesForTrainer(t.getId()));
+        }
+        req.setAttribute("trainers", st.getTrainers());
+        req.setAttribute("coursesByTrainer", byTrainer);
+        req.setAttribute("allCourses", st.getCourses());
+        forward(req, resp, "trainers.jsp");
     }
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-
-        String pathInfo = req.getPathInfo();
-        if (pathInfo == null) pathInfo = "/dashboard";
-
-        switch (pathInfo) {
-            case "/dashboard" -> dashboard(req, resp);
-            case "/courses" -> listCourses(req, resp);
-            default -> resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-        }
-    }
-
-    // ---------- Dashboard ----------
-
-    private void dashboard(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-
-        HttpSession session = req.getSession(false);
-        User user = (session != null) ? (User) session.getAttribute(Constants.ATTR_CURRENT_USER) : null;
-
-        if (user == null || user.getRole() != com.skillhub.model.Role.TRAINER) {
-            resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        User user = currentUser(req);
+        if (user.getRole() != Role.ADMIN) {
+            deny(req, resp, "Only administrators can manage trainers.");
             return;
         }
+        DataStore st = store();
+        String action = trim(req.getParameter("action"));
 
-        Optional<Trainer> trainerOpt = trainerService.findByUserId(user.getId());
-        if (trainerOpt.isEmpty()) {
-            setFlashError(req, "Trainer profile not found");
-            resp.sendRedirect(req.getContextPath() + "/auth/logout");
-            return;
+        if ("assign".equals(action)) {
+            String courseId = trim(req.getParameter("courseId"));
+            String trainerId = trim(req.getParameter("trainerId"));
+            if (st.assignTrainer(courseId, trainerId)) {
+                flash(req, "success", st.getTrainer(trainerId).getName() + " is now assigned to "
+                        + st.getCourse(courseId).getTitle() + ".");
+            } else {
+                flash(req, "error", "Could not assign that trainer to that programme.");
+            }
+        } else if ("add".equals(action)) {
+            String name = trim(req.getParameter("name"));
+            String speciality = trim(req.getParameter("speciality"));
+            String email = trim(req.getParameter("email"));
+            String bio = trim(req.getParameter("bio"));
+            if (name.length() < 2 || speciality.isEmpty() || !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+                flash(req, "error", "Provide a name, speciality and a valid email for the trainer.");
+            } else {
+                Trainer t = st.addTrainer(name, speciality, email, bio);
+                flash(req, "success", "Trainer " + t.getId() + " (" + t.getName() + ") added.");
+            }
+        } else {
+            flash(req, "error", "Unknown action.");
         }
-
-        Trainer trainer = trainerOpt.get();
-        List<Course> courses = courseService.findByTrainerId(trainer.getId());
-
-        // Count active students across all courses
-        com.skillhub.service.EnrolmentService enrolmentService = (com.skillhub.service.EnrolmentService)
-                getServletContext().getAttribute("enrolmentService");
-        int totalEnrolled = courses.stream()
-                .mapToInt(c -> enrolmentService.findActiveByCourseId(c.getId()).size())
-                .sum();
-
-        req.setAttribute("trainer", trainer);
-        req.setAttribute("courses", courses);
-        req.setAttribute("courseCount", courses.size());
-        req.setAttribute("totalEnrolled", totalEnrolled);
-
-        req.getRequestDispatcher("/WEB-INF/jsp/trainer/dashboard.jsp").forward(req, resp);
-    }
-
-    // ---------- Assigned Courses ----------
-
-    private void listCourses(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-
-        HttpSession session = req.getSession(false);
-        User user = (session != null) ? (User) session.getAttribute(Constants.ATTR_CURRENT_USER) : null;
-
-        if (user == null || user.getRole() != com.skillhub.model.Role.TRAINER) {
-            resp.sendError(HttpServletResponse.SC_FORBIDDEN);
-            return;
-        }
-
-        Optional<Trainer> trainerOpt = trainerService.findByUserId(user.getId());
-        if (trainerOpt.isEmpty()) {
-            setFlashError(req, "Trainer profile not found");
-            resp.sendRedirect(req.getContextPath() + "/trainer/dashboard");
-            return;
-        }
-
-        Trainer trainer = trainerOpt.get();
-        List<Course> courses = courseService.findByTrainerId(trainer.getId());
-
-        req.setAttribute("trainer", trainer);
-        req.setAttribute("courses", courses);
-
-        req.getRequestDispatcher("/WEB-INF/jsp/trainer/course-list.jsp").forward(req, resp);
-    }
-
-    // ---------- Helpers ----------
-
-    private void setFlashMessage(HttpServletRequest req, String msg) {
-        req.getSession().setAttribute(Constants.ATTR_FLASH_MESSAGE, msg);
-    }
-
-    private void setFlashError(HttpServletRequest req, String msg) {
-        req.getSession().setAttribute(Constants.ATTR_FLASH_ERROR, msg);
+        redirect(req, resp, "/trainers");
     }
 }

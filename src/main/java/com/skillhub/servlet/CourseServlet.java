@@ -1,280 +1,131 @@
 package com.skillhub.servlet;
 
 import com.skillhub.model.Course;
+import com.skillhub.model.Role;
+import com.skillhub.model.Trainer;
 import com.skillhub.model.User;
-import com.skillhub.service.CourseService;
-import com.skillhub.service.TrainerService;
-import com.skillhub.store.CourseStore;
-import com.skillhub.store.TrainerStore;
-import com.skillhub.util.Constants;
-import com.skillhub.util.CsrfUtil;
-import com.skillhub.util.ValidationUtil;
-import jakarta.servlet.ServletContext;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+import com.skillhub.store.DataStore;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
-/**
- * Course Servlet: handles course listing (all roles) and CRUD (ADMIN only).
- * <p>
- * URL patterns: {@code /courses/*}
- * <ul>
- *   <li>{@code GET /courses}           → list all active courses (all roles)</li>
- *   <li>{@code GET /courses/list}      → same as above</li>
- *   <li>{@code GET /courses/new}       → show create form (ADMIN)</li>
- *   <li>{@code POST /courses/create}   → create course (ADMIN)</li>
- *   <li>{@code GET /courses/edit}      → show edit form (ADMIN)</li>
- *   <li>{@code POST /courses/update}   → update course (ADMIN)</li>
- *   <li>{@code POST /courses/delete}   → deactivate course (ADMIN)</li>
- * </ul>
- * <p>
- * Uses RequestDispatcher.forward() for controller→view.
- * Uses RequestDispatcher.include() for shared header/footer (via JSP includes).
- */
-@WebServlet(name = "CourseServlet", urlPatterns = {"/courses/*"})
-public class CourseServlet extends HttpServlet {
+/** Programme catalogue, student enrolment/withdrawal and admin course creation (maps to /courses). */
+public class CourseServlet extends BaseServlet {
 
-    private CourseService courseService;
-    private TrainerService trainerService;
+    private static final long serialVersionUID = 1L;
 
     @Override
-    public void init() throws ServletException {
-        ServletContext ctx = getServletContext();
-        CourseStore courseStore = (CourseStore) ctx.getAttribute(Constants.APP_COURSE_STORE);
-        TrainerStore trainerStore = (TrainerStore) ctx.getAttribute(Constants.APP_TRAINER_STORE);
-        this.courseService = new CourseService(courseStore, trainerStore);
-        this.trainerService = new TrainerService(trainerStore, (com.skillhub.store.UserStore) ctx.getAttribute(Constants.APP_USER_STORE));
-    }
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        User user = currentUser(req);
+        DataStore st = store();
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
+        String category = trim(req.getParameter("category"));
+        String q = trim(req.getParameter("q")).toLowerCase();
 
-        String pathInfo = req.getPathInfo();
-        if (pathInfo == null || pathInfo.equals("/") || pathInfo.equals("/list")) {
-            listCourses(req, resp);
-        } else {
-            switch (pathInfo) {
-                case "/new" -> showCreateForm(req, resp);
-                case "/edit" -> showEditForm(req, resp);
-                default -> resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+        Set<String> categories = new TreeSet<>();
+        List<Course> shown = new ArrayList<>();
+        for (Course c : st.getCourses()) {
+            categories.add(c.getCategory());
+            boolean catOk = category.isEmpty() || category.equals(c.getCategory());
+            boolean qOk = q.isEmpty() || c.getTitle().toLowerCase().contains(q)
+                    || c.getDescription().toLowerCase().contains(q);
+            if (catOk && qOk) {
+                shown.add(c);
             }
         }
+
+        Map<String, String> trainerNames = new HashMap<>();
+        for (Trainer t : st.getTrainers()) {
+            trainerNames.put(t.getId(), t.getName());
+        }
+
+        Set<String> myCourseIds = new HashSet<>();
+        if (user.getRole() == Role.STUDENT) {
+            for (Course c : st.coursesForStudent(user.getRefId())) {
+                myCourseIds.add(c.getId());
+            }
+        }
+
+        req.setAttribute("courses", shown);
+        req.setAttribute("categories", categories);
+        req.setAttribute("selectedCategory", category);
+        req.setAttribute("q", trim(req.getParameter("q")));
+        req.setAttribute("counts", st.enrolmentCounts());
+        req.setAttribute("trainerNames", trainerNames);
+        req.setAttribute("myCourseIds", myCourseIds);
+        req.setAttribute("trainers", st.getTrainers());
+        forward(req, resp, "courses.jsp");
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        User user = currentUser(req);
+        DataStore st = store();
+        String action = trim(req.getParameter("action"));
+        String courseId = trim(req.getParameter("courseId"));
 
-        String pathInfo = req.getPathInfo();
-        if (pathInfo == null) {
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
-            return;
-        }
-
-        switch (pathInfo) {
-            case "/create" -> createCourse(req, resp);
-            case "/update" -> updateCourse(req, resp);
-            case "/delete" -> deleteCourse(req, resp);
-            default -> resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-        }
-    }
-
-    // ---------- List (all roles) ----------
-
-    private void listCourses(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-
-        HttpSession session = req.getSession(false);
-        User user = (session != null) ? (User) session.getAttribute(Constants.ATTR_CURRENT_USER) : null;
-
-        List<Course> courses;
-        if (user != null && user.getRole() == com.skillhub.model.Role.TRAINER) {
-            // Trainer sees only their assigned courses
-            com.skillhub.model.Trainer trainer = trainerService.findByUserId(user.getId()).orElse(null);
-            if (trainer != null) {
-                courses = courseService.findByTrainerId(trainer.getId());
-            } else {
-                courses = List.of();
+        switch (action) {
+            case "enrol": {
+                if (user.getRole() != Role.STUDENT) {
+                    deny(req, resp, "Only students can enrol in programmes.");
+                    return;
+                }
+                String err = st.enrol(user.getRefId(), courseId);
+                if (err == null) {
+                    flash(req, "success", "You are now enrolled in " + st.getCourse(courseId).getTitle() + ".");
+                } else {
+                    flash(req, "error", err);
+                }
+                break;
             }
-        } else {
-            // Admin and students see all active courses
-            courses = courseService.findActive();
+            case "drop": {
+                if (user.getRole() != Role.STUDENT) {
+                    deny(req, resp, "Only students can withdraw from programmes.");
+                    return;
+                }
+                if (st.drop(user.getRefId(), courseId)) {
+                    flash(req, "info", "You have withdrawn from the programme.");
+                } else {
+                    flash(req, "error", "You were not enrolled in that programme.");
+                }
+                break;
+            }
+            case "add": {
+                if (user.getRole() != Role.ADMIN) {
+                    deny(req, resp, "Only administrators can create programmes.");
+                    return;
+                }
+                String title = trim(req.getParameter("title"));
+                String category = trim(req.getParameter("category"));
+                String description = trim(req.getParameter("description"));
+                try {
+                    int weeks = Integer.parseInt(trim(req.getParameter("weeks")));
+                    double fee = Double.parseDouble(trim(req.getParameter("fee")));
+                    int capacity = Integer.parseInt(trim(req.getParameter("capacity")));
+                    if (title.isEmpty() || category.isEmpty() || description.isEmpty()
+                            || weeks < 1 || weeks > 104 || fee < 0 || capacity < 1 || capacity > 500) {
+                        throw new NumberFormatException("range");
+                    }
+                    Course c = st.addCourse(title, category, description, weeks, fee, capacity,
+                            trim(req.getParameter("trainerId")));
+                    flash(req, "success", "Programme " + c.getId() + " - " + c.getTitle() + " created.");
+                } catch (NumberFormatException e) {
+                    flash(req, "error", "Please complete all fields with valid values (weeks 1-104, fee >= 0, capacity 1-500).");
+                }
+                break;
+            }
+            default:
+                flash(req, "error", "Unknown action.");
         }
-
-        req.setAttribute("courses", courses);
-        req.setAttribute("currentUser", user);
-        req.getRequestDispatcher("/WEB-INF/jsp/course-list.jsp").forward(req, resp);
-    }
-
-    // ---------- Create (ADMIN) ----------
-
-    private void showCreateForm(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-
-        // Populate trainer dropdown
-        List<com.skillhub.model.Trainer> trainers = trainerService.findAll();
-        req.setAttribute("trainers", trainers);
-        req.setAttribute("_csrf", CsrfUtil.getParameterName());
-        req.setAttribute("_csrf_token", CsrfUtil.getToken(req.getSession()));
-
-        req.getRequestDispatcher("/WEB-INF/jsp/admin/course-form.jsp").forward(req, resp);
-    }
-
-    private void createCourse(HttpServletRequest req, HttpServletResponse resp)
-            throws IOException {
-
-        String code = req.getParameter("code");
-        String title = req.getParameter("title");
-        String description = req.getParameter("description");
-        String capacityStr = req.getParameter("capacity");
-        String trainerId = req.getParameter("trainerId");
-
-        // Validation
-        if (ValidationUtil.isBlank(code) || ValidationUtil.isBlank(title)
-                || ValidationUtil.isBlank(capacityStr)) {
-            setFlashError(req, "Code, title, and capacity are required");
-            resp.sendRedirect(req.getContextPath() + "/courses/new");
-            return;
-        }
-        if (!ValidationUtil.isValidCourseCode(code)) {
-            setFlashError(req, "Invalid course code format (e.g., CS101)");
-            resp.sendRedirect(req.getContextPath() + "/courses/new");
-            return;
-        }
-        int capacity;
-        try {
-            capacity = Integer.parseInt(capacityStr);
-        } catch (NumberFormatException e) {
-            setFlashError(req, "Capacity must be a number");
-            resp.sendRedirect(req.getContextPath() + "/courses/new");
-            return;
-        }
-        if (!ValidationUtil.isValidCapacity(capacity)) {
-            setFlashError(req, "Capacity must be 1-500");
-            resp.sendRedirect(req.getContextPath() + "/courses/new");
-            return;
-        }
-
-        Course course = new Course();
-        course.setCode(code.trim().toUpperCase());
-        course.setTitle(title.trim());
-        course.setDescription(description != null ? description.trim() : "");
-        course.setCapacity(capacity);
-        if (ValidationUtil.isNotBlank(trainerId)) {
-            course.setTrainerId(trainerId);
-        }
-
-        try {
-            courseService.create(course);
-            setFlashMessage(req, "Course created successfully");
-            resp.sendRedirect(req.getContextPath() + "/courses/list");
-        } catch (IllegalArgumentException e) {
-            setFlashError(req, e.getMessage());
-            resp.sendRedirect(req.getContextPath() + "/courses/new");
-        }
-    }
-
-    // ---------- Edit/Update (ADMIN) ----------
-
-    private void showEditForm(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-
-        String id = req.getParameter("id");
-        if (ValidationUtil.isBlank(id)) {
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
-            return;
-        }
-
-        Optional<Course> courseOpt = courseService.findById(id);
-        if (courseOpt.isEmpty()) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-            return;
-        }
-
-        List<com.skillhub.model.Trainer> trainers = trainerService.findAll();
-        req.setAttribute("course", courseOpt.get());
-        req.setAttribute("trainers", trainers);
-        req.setAttribute("_csrf", CsrfUtil.getParameterName());
-        req.setAttribute("_csrf_token", CsrfUtil.getToken(req.getSession()));
-
-        req.getRequestDispatcher("/WEB-INF/jsp/admin/course-form.jsp").forward(req, resp);
-    }
-
-    private void updateCourse(HttpServletRequest req, HttpServletResponse resp)
-            throws IOException {
-
-        String id = req.getParameter("id");
-        String code = req.getParameter("code");
-        String title = req.getParameter("title");
-        String description = req.getParameter("description");
-        String capacityStr = req.getParameter("capacity");
-        String trainerId = req.getParameter("trainerId");
-        String activeStr = req.getParameter("active");
-
-        if (ValidationUtil.isBlank(id)) {
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
-            return;
-        }
-
-        Optional<Course> opt = courseService.findById(id);
-        if (opt.isEmpty()) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-            return;
-        }
-
-        Course course = opt.get();
-        if (ValidationUtil.isNotBlank(code)) course.setCode(code.trim().toUpperCase());
-        if (ValidationUtil.isNotBlank(title)) course.setTitle(title.trim());
-        if (description != null) course.setDescription(description.trim());
-        if (ValidationUtil.isNotBlank(capacityStr)) {
-            try {
-                course.setCapacity(Integer.parseInt(capacityStr));
-            } catch (NumberFormatException ignored) {}
-        }
-        course.setTrainerId(ValidationUtil.isNotBlank(trainerId) ? trainerId : null);
-        if (ValidationUtil.isNotBlank(activeStr)) {
-            course.setActive("true".equalsIgnoreCase(activeStr) || "on".equalsIgnoreCase(activeStr));
-        }
-
-        try {
-            courseService.update(course);
-            setFlashMessage(req, "Course updated successfully");
-        } catch (IllegalArgumentException e) {
-            setFlashError(req, e.getMessage());
-        }
-        resp.sendRedirect(req.getContextPath() + "/courses/list");
-    }
-
-    // ---------- Delete/Deactivate (ADMIN) ----------
-
-    private void deleteCourse(HttpServletRequest req, HttpServletResponse resp)
-            throws IOException {
-
-        String id = req.getParameter("id");
-        if (ValidationUtil.isBlank(id)) {
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
-            return;
-        }
-
-        courseService.deactivate(id);
-        setFlashMessage(req, "Course deactivated");
-        resp.sendRedirect(req.getContextPath() + "/courses/list");
-    }
-
-    // ---------- Helpers ----------
-
-    private void setFlashMessage(HttpServletRequest req, String msg) {
-        req.getSession().setAttribute(Constants.ATTR_FLASH_MESSAGE, msg);
-    }
-
-    private void setFlashError(HttpServletRequest req, String msg) {
-        req.getSession().setAttribute(Constants.ATTR_FLASH_ERROR, msg);
+        redirect(req, resp, "/courses");
     }
 }
