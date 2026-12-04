@@ -32,7 +32,7 @@ Desktop.ini
 logs/
 catalina.out
 
-# Tomcat
+# Tomcat (local deployment)
 webapps/skillhub/
 work/
 temp/
@@ -72,3 +72,18 @@ target/coverage/
 *.swp
 *.swo
 .cache/
+
+# === Project-specific ===
+# Stage documentation (keep in repo, but ignore if generated)
+# STAGE*.md
+
+# Secrets (never commit)
+*.pem
+*.key
+*.keystore
+*.jks
+*.p12
+*.pfx
+.env
+.env.local
+*.secret
