@@ -1,0 +1,11 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%-- 
+  This fragment is auto-included in every JSP via <jsp-property-group> in web.xml.
+  It declares standard taglibs and sets page encoding.
+--%>
+<%
+    // Ensure UTF-8 for all pages
+    response.setCharacterEncoding("UTF-8");
+%>
