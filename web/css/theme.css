@@ -1,0 +1,133 @@
+/* SkillHub Training Academy — Executive Matte Dark & Crimson Red Theme */
+
+:root {
+    color-scheme: dark;
+    --bg-obsidian: #0B0B0D;
+    --surface-charcoal: #141418;
+    --surface-inset: #101014;
+    --surface-navbar: #08080A;
+    --surface-input: #1B1B20;
+    --border-subtle: #24242B;
+    --border-navbar: #1F1F26;
+    --border-input: #2E2E36;
+    --crimson: #DC2626;
+    --crimson-hover: #B91C1C;
+    --crimson-tint: rgba(220, 38, 38, 0.12);
+    --crimson-tint-border: rgba(220, 38, 38, 0.3);
+    --crimson-soft-text: #F87171;
+    --text-primary: #F4F4F6;
+    --text-body: #A1A1AA;
+    --text-muted: #71717A;
+    --shadow-ambient: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+html {
+    color-scheme: dark;
+    background-color: var(--bg-obsidian);
+}
+
+body {
+    background-color: var(--bg-obsidian);
+    color: var(--text-body);
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3 {
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+}
+
+/* Matte Surfaces & Elevation */
+.matte-navbar {
+    background-color: var(--surface-navbar);
+    border-bottom: 1px solid var(--border-navbar);
+}
+
+.matte-card {
+    background-color: var(--surface-charcoal);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-ambient);
+}
+
+.matte-card-active {
+    background-color: var(--surface-charcoal);
+    border: 1px solid var(--crimson);
+    box-shadow: var(--shadow-ambient);
+}
+
+.matte-course-card {
+    background-color: var(--surface-charcoal);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-ambient);
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.matte-course-card:hover {
+    border-color: rgba(220, 38, 38, 0.55);
+}
+
+.matte-inset {
+    background-color: var(--surface-inset);
+    border: 1px solid var(--border-subtle);
+}
+
+.matte-empty-box {
+    background-color: var(--surface-inset);
+    border: 1px dashed var(--border-input);
+}
+
+/* Form Inputs & Native Dark Selects */
+.matte-input,
+.matte-select {
+    background-color: var(--surface-input);
+    border: 1px solid var(--border-input);
+    color: var(--text-primary);
+    color-scheme: dark;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.matte-input::placeholder {
+    color: var(--text-muted);
+}
+
+.matte-input:focus,
+.matte-select:focus {
+    outline: none;
+    border-color: var(--crimson);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+}
+
+select.matte-select option {
+    background-color: var(--surface-input);
+    color: var(--text-primary);
+}
+
+.matte-input:-webkit-autofill,
+.matte-input:-webkit-autofill:hover,
+.matte-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text-primary);
+    -webkit-box-shadow: 0 0 0 1000px var(--surface-input) inset;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Crimson Badges & Inline Code */
+.matte-badge-crimson,
+.matte-code {
+    background-color: var(--crimson-tint);
+    color: var(--crimson-soft-text);
+    border: 1px solid var(--crimson-tint-border);
+}
+
+/* Matte Primary Button */
+.matte-btn-primary {
+    background-color: var(--crimson);
+    color: #FFFFFF;
+    font-weight: 700;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.matte-btn-primary:hover {
+    background-color: var(--crimson-hover);
+}
