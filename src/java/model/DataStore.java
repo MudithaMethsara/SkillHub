@@ -1,16 +1,8 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package model;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- *
- * @author RedWolf
- */
 public class DataStore {
 
     private List<User> users = new ArrayList<>();
@@ -82,7 +74,10 @@ public class DataStore {
         List<Course> result = new ArrayList<>();
         for (Enrollment e : enrollments) {
             if (e.getStudentId() == studentId) {
-                result.add(findCourseById(e.getCourseId()));
+                Course c = findCourseById(e.getCourseId());
+                if (c != null) {
+                    result.add(c);
+                }
             }
         }
         return result;
@@ -102,19 +97,8 @@ public class DataStore {
         return result;
     }
 
-    public List<User> getUsers() {
-        return users;
-    }
-
-    public List<Course> getCourses() {
-        return courses;
-    }
-
-    public List<Enrollment> getEnrollments() {
-        return enrollments;
-    }
-
-    public List<Attendance> getAttendanceRecords() {
-        return attendanceRecords;
-    }
+    public List<User> getUsers() { return users; }
+    public List<Course> getCourses() { return courses; }
+    public List<Enrollment> getEnrollments() { return enrollments; }
+    public List<Attendance> getAttendanceRecords() { return attendanceRecords; }
 }

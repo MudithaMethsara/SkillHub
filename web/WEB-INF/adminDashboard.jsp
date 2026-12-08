@@ -1,11 +1,5 @@
-<%-- 
-    Document   : adminDashboard
-    Created on : Jul 10, 2026, 1:31:07 AM
-    Author     : RedWolf
---%>
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="model.User"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -15,13 +9,10 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-        <link rel="stylesheet" href="<%=request.getContextPath()%>/css/theme.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/theme.css">
     </head>
     <body class="bg-[#0B0B0D] text-[#A1A1AA] min-h-screen flex flex-col font-sans antialiased">
-        <%
-            User user = (User) session.getAttribute("loggedInUser");
-        %>
-        
+
         <nav class="matte-navbar bg-[#08080A] border-b border-[#1F1F26] text-[#F4F4F6] sticky top-0 z-50">
             <div class="saas-container max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
                 <span class="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight text-[#F4F4F6]">
@@ -34,14 +25,14 @@
                     <span>SkillHub <span class="text-[#DC2626] font-semibold">Academy</span></span>
                 </span>
                 <div class="flex space-x-3 sm:space-x-4 items-center text-sm font-medium">
-                    <a href="<%=request.getContextPath()%>/courses" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#141418] transition">
+                    <a href="${pageContext.request.contextPath}/courses" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#141418] transition">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
                             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                         </svg>
                         <span>Courses</span>
                     </a>
-                    <a href="<%=request.getContextPath()%>/attendance" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#141418] transition">
+                    <a href="${pageContext.request.contextPath}/attendance" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#141418] transition">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                             <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
                             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
@@ -49,7 +40,7 @@
                         </svg>
                         <span>Attendance</span>
                     </a>
-                    <a href="<%=request.getContextPath()%>/logout" class="matte-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#DC2626] hover:bg-[#B91C1C] rounded-lg text-white font-bold transition">
+                    <a href="${pageContext.request.contextPath}/logout" class="matte-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#DC2626] hover:bg-[#B91C1C] rounded-lg text-white font-bold transition">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                             <polyline points="16 17 21 12 16 7"/>
@@ -71,7 +62,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#F4F4F6] tracking-tight">Welcome, <span class="js-user-name"><%=user.getFullName()%></span></h1>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#F4F4F6] tracking-tight">Welcome, <span class="js-user-name"><c:out value="${sessionScope.loggedInUser.fullName}"/></span></h1>
                         <p class="matte-badge-crimson mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#DC2626]/12 text-[#F87171] border border-[#DC2626]/30">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -109,7 +100,7 @@
                             </svg>
                         </span>
                     </div>
-                    <span class="text-3xl sm:text-4xl font-extrabold text-[#F4F4F6] mt-3 tracking-tight"><%=request.getAttribute("totalUsers")%></span>
+                    <span class="text-3xl sm:text-4xl font-extrabold text-[#F4F4F6] mt-3 tracking-tight"><c:out value="${requestScope.totalUsers}"/></span>
                     <span class="text-xs text-[#71717A] mt-2">Verified platform accounts</span>
                 </div>
                 <div class="matte-card bg-[#141418] p-6 rounded-xl border border-[#24242B] shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex flex-col justify-between">
@@ -122,7 +113,7 @@
                             </svg>
                         </span>
                     </div>
-                    <span class="text-3xl sm:text-4xl font-extrabold text-[#F4F4F6] mt-3 tracking-tight"><%=request.getAttribute("totalCourses")%></span>
+                    <span class="text-3xl sm:text-4xl font-extrabold text-[#F4F4F6] mt-3 tracking-tight"><c:out value="${requestScope.totalCourses}"/></span>
                     <span class="text-xs text-[#71717A] mt-2">Active curriculum modules</span>
                 </div>
                 <div class="matte-card-active bg-[#141418] p-6 rounded-xl border border-[#DC2626] shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex flex-col justify-between">
@@ -134,7 +125,7 @@
                             </svg>
                         </span>
                     </div>
-                    <span class="text-3xl sm:text-4xl font-extrabold text-[#F4F4F6] mt-3 tracking-tight"><%=request.getAttribute("activeSessions")%></span>
+                    <span class="text-3xl sm:text-4xl font-extrabold text-[#F4F4F6] mt-3 tracking-tight"><c:out value="${requestScope.activeSessions}"/></span>
                     <span class="text-xs text-[#A1A1AA] mt-2">Live servlet session monitor</span>
                 </div>
             </div>
@@ -148,15 +139,15 @@
                 </div>
                 <div class="leading-relaxed">
                     <span class="block font-mono text-[10px] uppercase tracking-widest text-[#71717A] mb-1">System Telemetry</span>
-                    <strong class="text-[#F4F4F6] block mb-1.5 text-sm">Architecture Architecture Note:</strong>
-                    "Active Sessions" is maintained dynamically by <code class="matte-code font-mono bg-[#DC2626]/12 text-[#F87171] border border-[#DC2626]/30 px-1.5 py-0.5 rounded">SessionTrackerListener</code> (<code class="matte-code font-mono bg-[#DC2626]/12 text-[#F87171] border border-[#DC2626]/30 px-1.5 py-0.5 rounded">HttpSessionListener</code>) and application scoped inside <code class="matte-code font-mono bg-[#DC2626]/12 text-[#F87171] border border-[#DC2626]/30 px-1.5 py-0.5 rounded">ServletContext</code>.
+                    <strong class="text-[#F4F4F6] block mb-1.5 text-sm">Note:</strong>
+                    "Active Sessions" is maintained by <code class="matte-code font-mono bg-[#DC2626]/12 text-[#F87171] border border-[#DC2626]/30 px-1.5 py-0.5 rounded">SessionTrackerListener</code> (<code class="matte-code font-mono bg-[#DC2626]/12 text-[#F87171] border border-[#DC2626]/30 px-1.5 py-0.5 rounded">HttpSessionListener</code>) and stored in <code class="matte-code font-mono bg-[#DC2626]/12 text-[#F87171] border border-[#DC2626]/30 px-1.5 py-0.5 rounded">ServletContext</code>.
                 </div>
             </div>
         </main>
 
         <footer class="matte-footer bg-[#08080A] border-t border-[#1F1F26] mt-auto">
             <div class="saas-container max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#71717A]">
-                <span>SkillHub Training Academy &bull; Enterprise Learning Management Portal</span>
+                <span>SkillHub Training Academy &bull; Training Management Portal</span>
                 <span class="font-mono text-[#71717A]">Administrator Console</span>
             </div>
         </footer>

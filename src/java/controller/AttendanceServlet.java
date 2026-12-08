@@ -1,11 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
- */
 package controller;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -16,14 +11,10 @@ import javax.servlet.http.HttpSession;
 import model.DataStore;
 import model.User;
 
-/**
- *
- * @author RedWolf
- */
 @WebServlet(name = "AttendanceServlet", urlPatterns = {"/attendance"})
 public class AttendanceServlet extends HttpServlet {
 
-   @Override
+    @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
@@ -31,7 +22,7 @@ public class AttendanceServlet extends HttpServlet {
         request.setAttribute("courses", store.getCourses());
         request.setAttribute("students", store.getUsers());
 
-        RequestDispatcher rd = request.getRequestDispatcher("/attendance.jsp");
+        RequestDispatcher rd = request.getRequestDispatcher("/WEB-INF/attendance.jsp");
         rd.forward(request, response);
     }
 
@@ -47,18 +38,48 @@ public class AttendanceServlet extends HttpServlet {
             return;
         }
 
-        int studentId = Integer.parseInt(request.getParameter("studentId"));
-        int courseId = Integer.parseInt(request.getParameter("courseId"));
+        String studentIdStr = request.getParameter("studentId");
+        String courseIdStr = request.getParameter("courseId");
         String status = request.getParameter("status");
 
+        if (studentIdStr == null || studentIdStr.trim().isEmpty()
+                || courseIdStr == null || courseIdStr.trim().isEmpty()
+                || status == null || status.trim().isEmpty()) {
+            request.setAttribute("errorMessage", "All fields are required.");
+            doGet(request, response);
+            return;
+        }
+
+        int studentId, courseId;
+        try {
+            studentId = Integer.parseInt(studentIdStr.trim());
+            courseId = Integer.parseInt(courseIdStr.trim());
+        } catch (NumberFormatException e) {
+            request.setAttribute("errorMessage", "Invalid student or course ID.");
+            doGet(request, response);
+            return;
+        }
+
         DataStore store = (DataStore) getServletContext().getAttribute("dataStore");
+        if (store.findUserById(studentId) == null || store.findCourseById(courseId) == null) {
+            request.setAttribute("errorMessage", "Student or course not found.");
+            doGet(request, response);
+            return;
+        }
+
+        if (!"PRESENT".equals(status) && !"ABSENT".equals(status)) {
+            request.setAttribute("errorMessage", "Invalid status value.");
+            doGet(request, response);
+            return;
+        }
+
         store.markAttendance(studentId, courseId, status);
 
         request.setAttribute("successMessage", "Attendance recorded.");
         request.setAttribute("courses", store.getCourses());
         request.setAttribute("students", store.getUsers());
 
-        RequestDispatcher rd = request.getRequestDispatcher("/attendance.jsp");
+        RequestDispatcher rd = request.getRequestDispatcher("/WEB-INF/attendance.jsp");
         rd.forward(request, response);
     }
 }

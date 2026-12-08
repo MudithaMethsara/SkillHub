@@ -1,11 +1,5 @@
-<%-- 
-    Document   : trainerDashboard
-    Created on : Jul 10, 2026, 1:33:42 AM
-    Author     : RedWolf
---%>
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="model.User, model.Course, java.util.List"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -15,13 +9,10 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-        <link rel="stylesheet" href="<%=request.getContextPath()%>/css/theme.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/theme.css">
     </head>
     <body class="bg-[#0B0B0D] text-[#A1A1AA] min-h-screen flex flex-col font-sans antialiased">
-        <%
-            User user = (User) session.getAttribute("loggedInUser");
-            List<Course> courses = (List<Course>) request.getAttribute("courses");
-        %>
+
         <nav class="matte-navbar bg-[#08080A] border-b border-[#1F1F26] text-[#F4F4F6] sticky top-0 z-50">
             <div class="saas-container max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
                 <span class="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight text-[#F4F4F6]">
@@ -34,7 +25,7 @@
                     <span>SkillHub <span class="text-[#DC2626] font-semibold">Academy</span></span>
                 </span>
                 <div class="flex space-x-3 sm:space-x-4 items-center text-sm font-medium">
-                    <a href="<%=request.getContextPath()%>/attendance" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#141418] transition">
+                    <a href="${pageContext.request.contextPath}/attendance" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#141418] transition">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                             <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
                             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
@@ -42,7 +33,7 @@
                         </svg>
                         <span>Mark Attendance</span>
                     </a>
-                    <a href="<%=request.getContextPath()%>/logout" class="matte-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#DC2626] hover:bg-[#B91C1C] rounded-lg text-white font-bold transition">
+                    <a href="${pageContext.request.contextPath}/logout" class="matte-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#DC2626] hover:bg-[#B91C1C] rounded-lg text-white font-bold transition">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                             <polyline points="16 17 21 12 16 7"/>
@@ -64,7 +55,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#F4F4F6] tracking-tight">Welcome, <span class="js-user-name"><%=user.getFullName()%></span></h1>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#F4F4F6] tracking-tight">Welcome, <span class="js-user-name"><c:out value="${sessionScope.loggedInUser.fullName}"/></span></h1>
                         <p class="matte-badge-crimson mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#DC2626]/12 text-[#F87171] border border-[#DC2626]/30">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                                 <circle cx="12" cy="8" r="6"/>
@@ -92,17 +83,17 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <% for (Course c : courses) {%>
+                <c:forEach var="c" items="${requestScope.courses}">
                 <div class="matte-course-card bg-[#141418] rounded-xl border border-[#24242B] shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex flex-col justify-between overflow-hidden">
                     <div class="h-[2px] w-full bg-[#DC2626]"></div>
                     <div class="p-6 flex-grow flex flex-col justify-between">
                         <div>
                             <div class="flex justify-between items-center gap-3 mb-3">
                                 <span class="matte-badge-crimson inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider">Module</span>
-                                <span class="text-xs bg-[#1B1B20] border border-[#2E2E36] px-2 py-0.5 rounded text-[#71717A] font-mono shrink-0">ID: <%=c.getId()%></span>
+                                <span class="text-xs bg-[#1B1B20] border border-[#2E2E36] px-2 py-0.5 rounded text-[#71717A] font-mono shrink-0">ID: <c:out value="${c.id}"/></span>
                             </div>
-                            <h3 class="text-lg font-bold tracking-tight text-[#F4F4F6]"><%=c.getName()%></h3>
-                            <p class="text-[#A1A1AA] text-sm mt-2 leading-relaxed"><%=c.getDescription()%></p>
+                            <h3 class="text-lg font-bold tracking-tight text-[#F4F4F6]"><c:out value="${c.name}"/></h3>
+                            <p class="text-[#A1A1AA] text-sm mt-2 leading-relaxed"><c:out value="${c.description}"/></p>
                         </div>
                         <div class="mt-5 pt-4 border-t border-[#222228] flex items-center justify-between text-xs text-[#71717A]">
                             <span class="inline-flex items-center gap-1.5">
@@ -113,13 +104,13 @@
                         </div>
                     </div>
                 </div>
-                <% }%>
+                </c:forEach>
             </div>
         </main>
 
         <footer class="matte-footer bg-[#08080A] border-t border-[#1F1F26] mt-auto">
             <div class="saas-container max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#71717A]">
-                <span>SkillHub Training Academy &bull; Enterprise Learning Management Portal</span>
+                <span>SkillHub Training Academy &bull; Training Management Portal</span>
                 <span class="font-mono text-[#71717A]">Trainer Workspace</span>
             </div>
         </footer>

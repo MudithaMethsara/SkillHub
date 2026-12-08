@@ -1,18 +1,13 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package listener;
 
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpSessionEvent;
 import javax.servlet.http.HttpSessionListener;
+import javax.servlet.annotation.WebListener;
 
-/**
- *
- * @author RedWolf
- */
+@WebListener
 public class SessionTrackerListener implements HttpSessionListener {
+
     @Override
     public void sessionCreated(HttpSessionEvent se) {
         ServletContext ctx = se.getSession().getServletContext();
@@ -21,7 +16,7 @@ public class SessionTrackerListener implements HttpSessionListener {
             count = 0;
         }
         ctx.setAttribute("activeSessionCount", count + 1);
-        System.out.println("[SkillHub] Session created: " + se.getSession().getId());
+        System.out.println("[SkillHub] Session created: " + se.getSession().getId() + " (active: " + (count + 1) + ")");
     }
 
     @Override
@@ -32,6 +27,6 @@ public class SessionTrackerListener implements HttpSessionListener {
             count = 1;
         }
         ctx.setAttribute("activeSessionCount", count - 1);
-        System.out.println("[SkillHub] Session destroyed: " + se.getSession().getId());
+        System.out.println("[SkillHub] Session destroyed: " + se.getSession().getId() + " (active: " + (count - 1) + ")");
     }
 }

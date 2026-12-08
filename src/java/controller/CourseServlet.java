@@ -1,11 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
- */
 package controller;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -16,20 +11,17 @@ import javax.servlet.http.HttpSession;
 import model.DataStore;
 import model.User;
 
-/**
- *
- * @author RedWolf
- */
 @WebServlet(name = "CourseServlet", urlPatterns = {"/courses"})
 public class CourseServlet extends HttpServlet {
-  @Override
+
+    @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
         DataStore store = (DataStore) getServletContext().getAttribute("dataStore");
         request.setAttribute("allCourses", store.getCourses());
 
-        RequestDispatcher rd = request.getRequestDispatcher("/courses.jsp");
+        RequestDispatcher rd = request.getRequestDispatcher("/WEB-INF/courses.jsp");
         rd.forward(request, response);
     }
 
@@ -45,11 +37,32 @@ public class CourseServlet extends HttpServlet {
             return;
         }
 
-        int courseId = Integer.parseInt(request.getParameter("courseId"));
+        String courseIdStr = request.getParameter("courseId");
+        if (courseIdStr == null || courseIdStr.trim().isEmpty()) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Course ID is required.");
+            return;
+        }
+
+        int courseId;
+        try {
+            courseId = Integer.parseInt(courseIdStr.trim());
+        } catch (NumberFormatException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid course ID.");
+            return;
+        }
+
         DataStore store = (DataStore) getServletContext().getAttribute("dataStore");
+        if (store.findCourseById(courseId) == null) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND, "Course not found.");
+            return;
+        }
+
         store.enrollStudent(user.getId(), courseId);
 
-        response.sendRedirect(request.getContextPath() + "/dashboard");
-    }    
+        request.setAttribute("successMessage", "Successfully enrolled in course!");
+        request.setAttribute("allCourses", store.getCourses());
 
+        RequestDispatcher rd = request.getRequestDispatcher("/WEB-INF/courses.jsp");
+        rd.include(request, response);
+    }
 }

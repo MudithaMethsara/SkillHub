@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package filter;
 
 import java.io.IOException;
@@ -17,17 +13,11 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import model.User;
 
-/**
- *
- * @author RedWolf
- */
-
 @WebFilter(urlPatterns = {"/dashboard", "/courses", "/attendance"})
-public class AuthFilter implements Filter{
-    
+public class AuthFilter implements Filter {
+
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {
-
     }
 
     @Override
@@ -45,11 +35,26 @@ public class AuthFilter implements Filter{
             return;
         }
 
+        String path = req.getServletPath();
+        String role = loggedInUser.getRole();
+
+        if (path.startsWith("/admin") && !"ADMIN".equals(role)) {
+            res.sendError(HttpServletResponse.SC_FORBIDDEN, "Admin access required.");
+            return;
+        }
+        if (path.startsWith("/trainer") && !"TRAINER".equals(role) && !"ADMIN".equals(role)) {
+            res.sendError(HttpServletResponse.SC_FORBIDDEN, "Trainer or admin access required.");
+            return;
+        }
+        if (path.startsWith("/student") && !"STUDENT".equals(role) && !"TRAINER".equals(role) && !"ADMIN".equals(role)) {
+            res.sendError(HttpServletResponse.SC_FORBIDDEN, "Student access required.");
+            return;
+        }
+
         chain.doFilter(request, response);
     }
 
     @Override
     public void destroy() {
-
     }
 }

@@ -1,11 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
- */
 package controller;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -16,17 +11,13 @@ import javax.servlet.http.HttpSession;
 import model.DataStore;
 import model.User;
 
-/**
- *
- * @author RedWolf
- */
 @WebServlet(name = "LoginServlet", urlPatterns = {"/login"})
 public class LoginServlet extends HttpServlet {
 
-  @Override
+    @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-       
+
         response.sendRedirect(request.getContextPath() + "/login.jsp");
     }
 
@@ -37,14 +28,21 @@ public class LoginServlet extends HttpServlet {
         String username = request.getParameter("username");
         String password = request.getParameter("password");
 
+        if (username == null || username.trim().isEmpty() || password == null || password.trim().isEmpty()) {
+            request.setAttribute("errorMessage", "Username and password are required.");
+            RequestDispatcher rd = request.getRequestDispatcher("/login.jsp");
+            rd.forward(request, response);
+            return;
+        }
+
         DataStore store = (DataStore) getServletContext().getAttribute("dataStore");
-        User user = store.findUserByUsername(username);
+        User user = store.findUserByUsername(username.trim());
 
         if (user != null && user.getPassword().equals(password)) {
-          
+
             HttpSession session = request.getSession(true);
             session.setAttribute("loggedInUser", user);
-            session.setMaxInactiveInterval(30 * 60); 
+            session.setMaxInactiveInterval(30 * 60);
 
             response.sendRedirect(request.getContextPath() + "/dashboard");
         } else {
@@ -53,5 +51,4 @@ public class LoginServlet extends HttpServlet {
             rd.forward(request, response);
         }
     }
-
 }

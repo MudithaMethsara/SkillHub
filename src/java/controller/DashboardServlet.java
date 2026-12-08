@@ -1,11 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
- */
 package controller;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.List;
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
@@ -18,14 +13,10 @@ import model.Course;
 import model.DataStore;
 import model.User;
 
-/**
- *
- * @author RedWolf
- */
 @WebServlet(name = "DashboardServlet", urlPatterns = {"/dashboard"})
 public class DashboardServlet extends HttpServlet {
 
-     @Override
+    @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
@@ -45,21 +36,20 @@ public class DashboardServlet extends HttpServlet {
                 request.setAttribute("totalUsers", store.getUsers().size());
                 request.setAttribute("totalCourses", store.getCourses().size());
                 request.setAttribute("activeSessions", getServletContext().getAttribute("activeSessionCount"));
-                target = "/adminDashboard.jsp";
+                target = "/WEB-INF/adminDashboard.jsp";
                 break;
             case "TRAINER":
                 request.setAttribute("courses", store.getCourses());
-                target = "/trainerDashboard.jsp";
+                target = "/WEB-INF/trainerDashboard.jsp";
                 break;
-            default: // STUDENT
+            default:
                 List<Course> myCourses = store.getCoursesForStudent(user.getId());
                 request.setAttribute("myCourses", myCourses);
-                target = "/studentDashboard.jsp";
+                target = "/WEB-INF/studentDashboard.jsp";
                 break;
         }
 
         RequestDispatcher rd = request.getRequestDispatcher(target);
         rd.forward(request, response);
     }
-
 }

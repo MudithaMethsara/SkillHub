@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package listener;
 
 import javax.servlet.ServletContextEvent;
@@ -9,12 +5,9 @@ import javax.servlet.ServletContextListener;
 import javax.servlet.annotation.WebListener;
 import model.DataStore;
 
-/**
- *
- * @author RedWolf
- */
 @WebListener
-public class AppInitListener implements ServletContextListener{
+public class AppInitListener implements ServletContextListener {
+
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         DataStore store = new DataStore();

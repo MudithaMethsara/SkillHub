@@ -1,4 +1,5 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -11,7 +12,7 @@
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/theme.css">
     </head>
     <body class="bg-[#0B0B0D] text-[#A1A1AA] min-h-screen flex flex-col font-sans antialiased">
-       
+
         <nav class="matte-navbar bg-[#08080A] border-b border-[#1F1F26] sticky top-0 z-50">
             <div class="saas-container max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
                 <span class="inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-[#F4F4F6]">
@@ -44,19 +45,19 @@
                 </div>
             </div>
         </nav>
-        
+
         <main class="flex-grow flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 py-14">
             <div class="saas-container max-w-[1280px] mx-auto flex flex-col items-center">
                 <div class="max-w-2xl text-center">
                     <span class="matte-badge-crimson inline-flex items-center gap-2 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#F87171] bg-[#DC2626]/12 border border-[#DC2626]/30 rounded-full">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span>
-                        Empower Your Career
+                        Training Management Portal
                     </span>
                     <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#F4F4F6] mt-5 mb-6 leading-tight">
                         Welcome to SkillHub Training Academy
                     </h1>
                     <p class="text-base sm:text-lg text-[#A1A1AA] mb-8 leading-relaxed max-w-xl mx-auto">
-                        SkillHub delivers elite technology, business, and professional development training programmes. This portal lets students register, enrol in courses, track attendance, and enables trainers and administrators to seamlessly manage the academy online.
+                        This portal lets students register, enrol in courses, track attendance, and enables trainers and administrators to manage the academy online.
                     </p>
                     <div>
                         <a href="${pageContext.request.contextPath}/login.jsp" class="matte-btn-primary inline-flex items-center justify-center gap-2 px-7 py-3.5 border border-transparent text-base font-bold rounded-xl text-white bg-[#DC2626] hover:bg-[#B91C1C] shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-all transform hover:-translate-y-0.5">
@@ -78,7 +79,7 @@
                             </svg>
                         </div>
                         <h2 class="text-base font-bold text-[#F4F4F6] mb-1.5">Role-Based Portals</h2>
-                        <p class="text-sm text-[#A1A1AA] leading-relaxed">Dedicated executive workspaces tailored for academy administrators, trainers, and enrolled students.</p>
+                        <p class="text-sm text-[#A1A1AA] leading-relaxed">Separate dashboards for administrators, trainers, and students.</p>
                     </div>
 
                     <div class="matte-card bg-[#141418] border border-[#24242B] rounded-xl p-6 transition hover:border-[#DC2626]/60">
@@ -89,8 +90,8 @@
                                 <path d="m9 14 2 2 4-4"/>
                             </svg>
                         </div>
-                        <h2 class="text-base font-bold text-[#F4F4F6] mb-1.5">Real-Time Attendance</h2>
-                        <p class="text-sm text-[#A1A1AA] leading-relaxed">Streamlined attendance logging across active cohorts with instant authorization checks and feedback.</p>
+                        <h2 class="text-base font-bold text-[#F4F4F6] mb-1.5">Attendance Tracking</h2>
+                        <p class="text-sm text-[#A1A1AA] leading-relaxed">Trainers can mark student attendance for each course session.</p>
                     </div>
 
                     <div class="matte-card bg-[#141418] border border-[#24242B] rounded-xl p-6 transition hover:border-[#DC2626]/60">
@@ -100,8 +101,8 @@
                                 <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                             </svg>
                         </div>
-                        <h2 class="text-base font-bold text-[#F4F4F6] mb-1.5">Structured Curriculum</h2>
-                        <p class="text-sm text-[#A1A1AA] leading-relaxed">Browse industry-aligned training modules, view assigned trainers, and enrol seamlessly online.</p>
+                        <h2 class="text-base font-bold text-[#F4F4F6] mb-1.5">Course Enrolment</h2>
+                        <p class="text-sm text-[#A1A1AA] leading-relaxed">Students browse and enrol in available courses online.</p>
                     </div>
                 </section>
             </div>
@@ -109,7 +110,7 @@
 
         <footer class="matte-footer bg-[#08080A] border-t border-[#1F1F26] mt-auto">
             <div class="saas-container max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#71717A]">
-                <span>SkillHub Training Academy &bull; Enterprise Learning Management Portal</span>
+                <span>SkillHub Training Academy &bull; Training Management Portal</span>
                 <span class="font-mono text-[#71717A]">Secure Academic Platform</span>
             </div>
         </footer>

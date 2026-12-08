@@ -1,10 +1,5 @@
-<%-- 
-    Document   : login
-    Created on : Jul 10, 2026, 1:32:53 AM
-    Author     : RedWolf
---%>
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -14,7 +9,7 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-        <link rel="stylesheet" href="<%=request.getContextPath()%>/css/theme.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/theme.css">
     </head>
     <body class="bg-[#0B0B0D] text-[#A1A1AA] min-h-screen flex flex-col font-sans antialiased">
     <nav class="matte-navbar bg-[#08080A] border-b border-[#1F1F26] sticky top-0 z-50">
@@ -28,7 +23,7 @@
                 </span>
                 <span>SkillHub <span class="text-[#DC2626] font-semibold">Training Academy</span></span>
             </span>
-            <a href="<%=request.getContextPath()%>/index.jsp" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#141418] transition">
+            <a href="${pageContext.request.contextPath}/index.jsp" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#141418] transition">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                     <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
                     <polyline points="9 22 9 12 15 12 15 22"/>
@@ -48,31 +43,28 @@
                     </svg>
                 </div>
                 <h1 class="text-2xl font-bold tracking-tight text-[#F4F4F6]">Log in to your account</h1>
-                <p class="text-xs text-[#71717A] mt-1.5">Enter your SkillHub portal credentials to access your dashboard</p>
+                <p class="text-xs text-[#71717A] mt-1.5">Enter your SkillHub portal credentials</p>
             </div>
 
-            <%
-                String err = (String) request.getAttribute("errorMessage");
-                if (err != null) {
-            %>
-                <div class="mb-4 p-3 bg-[#DC2626]/12 border border-[#DC2626]/30 border-l-4 border-l-[#DC2626] text-[#F87171] text-sm rounded">
-                    <%=err%>
-                </div>
-            <% } %>
+            <c:if test="${not empty requestScope.errorMessage}">
+            <div class="mb-4 p-3 bg-[#DC2626]/12 border border-[#DC2626]/30 border-l-4 border-l-[#DC2626] text-[#F87171] text-sm rounded">
+                <c:out value="${requestScope.errorMessage}"/>
+            </div>
+            </c:if>
 
-            <% if ("session".equals(request.getParameter("error"))) { %>
-                <div class="mb-4 p-3 bg-amber-500/10 border border-amber-500/25 border-l-4 border-l-amber-500 text-amber-300 text-sm rounded">
-                    Please log in to continue.
-                </div>
-            <% } %>
+            <c:if test="${param.error == 'session'}">
+            <div class="mb-4 p-3 bg-amber-500/10 border border-amber-500/25 border-l-4 border-l-amber-500 text-amber-300 text-sm rounded">
+                Please log in to continue.
+            </div>
+            </c:if>
 
-            <% if ("loggedout".equals(request.getParameter("msg"))) { %>
-                <div class="mb-4 p-3 bg-emerald-500/10 border border-emerald-500/25 border-l-4 border-l-emerald-500 text-emerald-400 text-sm rounded">
-                    You have been successfully logged out.
-                </div>
-            <% } %>
+            <c:if test="${param.msg == 'loggedout'}">
+            <div class="mb-4 p-3 bg-emerald-500/10 border border-emerald-500/25 border-l-4 border-l-emerald-500 text-emerald-400 text-sm rounded">
+                You have been successfully logged out.
+            </div>
+            </c:if>
 
-            <form method="post" action="<%=request.getContextPath()%>/login" class="space-y-4">
+            <form method="post" action="${pageContext.request.contextPath}/login" class="space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-[#A1A1AA] mb-1">Username</label>
                     <input type="text" name="username" required class="matte-input w-full px-3.5 py-2.5 bg-[#1B1B20] border border-[#2E2E36] text-[#F4F4F6] rounded-lg focus:outline-hidden focus:border-[#DC2626] focus:ring-[3px] focus:ring-[#DC2626]/20 transition">
@@ -104,18 +96,18 @@
                 <p class="flex items-center justify-between gap-2"><span>Trainer:</span> <span class="font-mono text-[#F4F4F6] bg-[#1B1B20] border border-[#2E2E36] px-2 py-0.5 rounded">trainer1 / train123</span></p>
                 <p class="flex items-center justify-between gap-2"><span>Student:</span> <span class="font-mono text-[#F4F4F6] bg-[#1B1B20] border border-[#2E2E36] px-2 py-0.5 rounded">student1 / stud123</span></p>
             </div>
-            
+
             <p class="mt-6 text-center text-sm text-[#A1A1AA]">
-                No account? <a href="<%=request.getContextPath()%>/register.jsp" class="text-[#DC2626] hover:text-[#F87171] hover:underline font-medium transition">Register here</a>
+                No account? <a href="${pageContext.request.contextPath}/register.jsp" class="text-[#DC2626] hover:text-[#F87171] hover:underline font-medium transition">Register here</a>
             </p>
         </div>
     </main>
 
     <footer class="matte-footer bg-[#08080A] border-t border-[#1F1F26] mt-auto">
         <div class="saas-container max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#71717A]">
-            <span>SkillHub Training Academy &bull; Enterprise Learning Management Portal</span>
+            <span>SkillHub Training Academy &bull; Training Management Portal</span>
             <span class="font-mono text-[#71717A]">Authenticated Access</span>
         </div>
     </footer>
-</body>
+    </body>
 </html>
