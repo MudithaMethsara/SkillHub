@@ -15,15 +15,15 @@ public class DataStore {
 
     public void seedDemoData() {
         users.add(new User(nextUserId++, "admin", "admin123", "System Administrator", "ADMIN"));
-        users.add(new User(nextUserId++, "trainer1", "train123", "Nadeesha Perera", "TRAINER"));
-        users.add(new User(nextUserId++, "student1", "stud123", "Kasun Silva", "STUDENT"));
+        users.add(new User(nextUserId++, "trainer1", "train123", "Theja Nethmina", "TRAINER"));
+        users.add(new User(nextUserId++, "student1", "stud123", "Pasindu Heshan", "STUDENT"));
 
         courses.add(new Course(nextCourseId++, "Java EE Web Development",
-                "Servlets, JSP, session management and deployment.", "Nadeesha Perera"));
+                "Servlets, JSP, session management and deployment.", "Theja Nethmina"));
         courses.add(new Course(nextCourseId++, "Business Communication",
-                "Professional writing and workplace communication skills.", "Nadeesha Perera"));
+                "Professional writing and workplace communication skills.", "Theja Nethmina"));
         courses.add(new Course(nextCourseId++, "Data Analytics Fundamentals",
-                "Introduction to data analysis using spreadsheets and BI tools.", "Nadeesha Perera"));
+                "Introduction to data analysis using spreadsheets and BI tools.", "Theja Nethmina"));
     }
 
     public User findUserByUsername(String username) {
