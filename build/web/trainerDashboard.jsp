@@ -22,39 +22,109 @@
             User user = (User) session.getAttribute("loggedInUser");
             List<Course> courses = (List<Course>) request.getAttribute("courses");
         %>
-        <nav class="matte-navbar bg-[#08080A] border-b border-[#1F1F26] text-[#F4F4F6]">
-            <div class="max-w-7xl mx-auto px-4 h-16 flex justify-between items-center">
-                <span class="text-xl font-bold tracking-tight text-[#F4F4F6]">SkillHub <span class="text-[#DC2626] font-semibold">Academy</span></span>
-                <div class="flex space-x-6 items-center text-sm font-medium">
-                    <a href="<%=request.getContextPath()%>/attendance" class="text-[#A1A1AA] hover:text-[#F4F4F6] transition">Mark Attendance</a>
-                    <a href="<%=request.getContextPath()%>/logout" class="matte-btn-primary px-3 py-1.5 bg-[#DC2626] hover:bg-[#B91C1C] rounded-lg text-white font-bold transition">Logout</a>
+        <nav class="matte-navbar bg-[#08080A] border-b border-[#1F1F26] text-[#F4F4F6] sticky top-0 z-50">
+            <div class="saas-container max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+                <span class="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight text-[#F4F4F6]">
+                    <span class="matte-icon-chip w-8 h-8 rounded-lg inline-flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                        </svg>
+                    </span>
+                    <span>SkillHub <span class="text-[#DC2626] font-semibold">Academy</span></span>
+                </span>
+                <div class="flex space-x-3 sm:space-x-4 items-center text-sm font-medium">
+                    <a href="<%=request.getContextPath()%>/attendance" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#141418] transition">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                            <path d="m9 14 2 2 4-4"/>
+                        </svg>
+                        <span>Mark Attendance</span>
+                    </a>
+                    <a href="<%=request.getContextPath()%>/logout" class="matte-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#DC2626] hover:bg-[#B91C1C] rounded-lg text-white font-bold transition">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                        <span>Logout</span>
+                    </a>
                 </div>
             </div>
         </nav>
 
-        <main class="max-w-7xl w-full mx-auto px-4 py-8 flex-grow">
-            <div class="matte-card bg-[#141418] rounded-2xl p-6 shadow-[0_8px_24px_rgba(0,0,0,0.45)] border border-[#24242B] mb-8">
-                <h1 class="text-3xl font-extrabold text-[#F4F4F6] tracking-tight">Welcome, <%=user.getFullName()%></h1>
-                <p class="matte-badge-crimson mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#DC2626]/12 text-[#F87171] border border-[#DC2626]/30">
-                    Role: Trainer
-                </p>
+        <main class="saas-container max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+            <div class="matte-hero-banner bg-[#141418] rounded-2xl p-6 md:p-8 shadow-[0_8px_24px_rgba(0,0,0,0.45)] border border-[#24242B] mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="js-avatar-initial w-14 h-14 rounded-full bg-[#DC2626]/15 border border-[#DC2626]/40 text-[#F87171] font-extrabold text-xl flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#F4F4F6] tracking-tight">Welcome, <span class="js-user-name"><%=user.getFullName()%></span></h1>
+                        <p class="matte-badge-crimson mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#DC2626]/12 text-[#F87171] border border-[#DC2626]/30">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                <circle cx="12" cy="8" r="6"/>
+                                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+                            </svg>
+                            <span>Role: Trainer</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="inline-flex items-center gap-2 self-start sm:self-center px-3 py-1.5 rounded-full bg-[#101014] border border-[#24242B] text-xs font-medium text-[#A1A1AA]">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>System Active</span>
+                </div>
             </div>
 
-            <h2 class="text-xl font-bold text-[#F4F4F6] mb-4 tracking-tight">Courses You Teach</h2>
+            <div class="flex items-center justify-between border-b border-[#1F1F26] pb-3 mb-6">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-[#F87171]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                    </svg>
+                    <h2 class="text-xl font-bold text-[#F4F4F6] tracking-tight">Courses You Teach</h2>
+                </div>
+                <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded bg-[#141418] border border-[#24242B] text-[#71717A]">Assigned Modules</span>
+            </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <% for (Course c : courses) {%>
-                <div class="matte-course-card bg-[#141418] p-6 rounded-xl border border-[#24242B] hover:border-[#DC2626]/60 shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex flex-col justify-between transition">
-                    <div>
-                        <div class="flex justify-between items-start gap-3">
+                <div class="matte-course-card bg-[#141418] rounded-xl border border-[#24242B] shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex flex-col justify-between overflow-hidden">
+                    <div class="h-[2px] w-full bg-[#DC2626]"></div>
+                    <div class="p-6 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center gap-3 mb-3">
+                                <span class="matte-badge-crimson inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider">Module</span>
+                                <span class="text-xs bg-[#1B1B20] border border-[#2E2E36] px-2 py-0.5 rounded text-[#71717A] font-mono shrink-0">ID: <%=c.getId()%></span>
+                            </div>
                             <h3 class="text-lg font-bold tracking-tight text-[#F4F4F6]"><%=c.getName()%></h3>
-                            <span class="text-xs bg-[#1B1B20] border border-[#2E2E36] px-2 py-0.5 rounded text-[#71717A] font-mono shrink-0">ID: <%=c.getId()%></span>
+                            <p class="text-[#A1A1AA] text-sm mt-2 leading-relaxed"><%=c.getDescription()%></p>
                         </div>
-                        <p class="text-[#A1A1AA] text-sm mt-2 leading-relaxed"><%=c.getDescription()%></p>
+                        <div class="mt-5 pt-4 border-t border-[#222228] flex items-center justify-between text-xs text-[#71717A]">
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                <span>Active Cohort</span>
+                            </span>
+                            <span class="font-mono text-[#A1A1AA]">Instructor Assigned</span>
+                        </div>
                     </div>
                 </div>
                 <% }%>
             </div>
         </main>
+
+        <footer class="matte-footer bg-[#08080A] border-t border-[#1F1F26] mt-auto">
+            <div class="saas-container max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#71717A]">
+                <span>SkillHub Training Academy &bull; Enterprise Learning Management Portal</span>
+                <span class="font-mono text-[#71717A]">Trainer Workspace</span>
+            </div>
+        </footer>
+        <script>
+            (function(){var n=document.querySelector('.js-user-name'),a=document.querySelector('.js-avatar-initial');if(n&&a){var t=n.textContent.trim();if(t){a.textContent=t.charAt(0).toUpperCase();}}})();
+        </script>
     </body>
 </html>

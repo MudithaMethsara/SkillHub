@@ -17,16 +17,41 @@
         <link rel="stylesheet" href="<%=request.getContextPath()%>/css/theme.css">
     </head>
     <body class="bg-[#0B0B0D] text-[#A1A1AA] min-h-screen flex flex-col font-sans antialiased">
-        <nav class="matte-navbar bg-[#08080A] border-b border-[#1F1F26]">
-            <div class="max-w-7xl mx-auto px-4 h-16 flex justify-between items-center">
-                <span class="text-xl font-bold tracking-tight text-[#F4F4F6]">SkillHub <span class="text-[#DC2626] font-semibold">Training Academy</span></span>
-                <a href="<%=request.getContextPath()%>/index.jsp" class="text-sm font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition">Home</a>
+        <nav class="matte-navbar bg-[#08080A] border-b border-[#1F1F26] sticky top-0 z-50">
+            <div class="saas-container max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+                <span class="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight text-[#F4F4F6]">
+                    <span class="matte-icon-chip w-8 h-8 rounded-lg inline-flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                        </svg>
+                    </span>
+                    <span>SkillHub <span class="text-[#DC2626] font-semibold">Training Academy</span></span>
+                </span>
+                <a href="<%=request.getContextPath()%>/index.jsp" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#141418] transition">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <span>Home</span>
+                </a>
             </div>
         </nav>
 
         <main class="flex-grow flex items-center justify-center px-4 py-12">
             <div class="matte-card max-w-md w-full bg-[#141418] p-8 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.45)] border border-[#24242B]">
-                <h1 class="text-2xl font-bold tracking-tight text-[#F4F4F6] text-center mb-6">Student Registration</h1>
+                <div class="text-center mb-6">
+                    <div class="matte-icon-chip w-12 h-12 rounded-xl inline-flex items-center justify-center mx-auto mb-3.5">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <line x1="19" y1="8" x2="19" y2="14"/>
+                            <line x1="22" y1="11" x2="16" y2="11"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-2xl font-bold tracking-tight text-[#F4F4F6]">Student Registration</h1>
+                    <p class="text-xs text-[#71717A] mt-1.5">Create your learner profile to enrol in academy courses</p>
+                </div>
 
                 <%
                     String err = (String) request.getAttribute("errorMessage");
@@ -47,18 +72,21 @@
                 <form method="post" action="<%=request.getContextPath()%>/RegisterServlet" class="space-y-4">
                     <div>
                         <label class="block text-sm font-medium text-[#A1A1AA] mb-1">Full Name</label>
-                        <input type="text" name="fullName" required class="matte-input w-full px-3 py-2 bg-[#1B1B20] border border-[#2E2E36] text-[#F4F4F6] rounded-lg focus:outline-hidden focus:border-[#DC2626] focus:ring-[3px] focus:ring-[#DC2626]/20 transition">
+                        <input type="text" name="fullName" required class="matte-input w-full px-3.5 py-2.5 bg-[#1B1B20] border border-[#2E2E36] text-[#F4F4F6] rounded-lg focus:outline-hidden focus:border-[#DC2626] focus:ring-[3px] focus:ring-[#DC2626]/20 transition">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[#A1A1AA] mb-1">Username</label>
-                        <input type="text" name="username" required class="matte-input w-full px-3 py-2 bg-[#1B1B20] border border-[#2E2E36] text-[#F4F4F6] rounded-lg focus:outline-hidden focus:border-[#DC2626] focus:ring-[3px] focus:ring-[#DC2626]/20 transition">
+                        <input type="text" name="username" required class="matte-input w-full px-3.5 py-2.5 bg-[#1B1B20] border border-[#2E2E36] text-[#F4F4F6] rounded-lg focus:outline-hidden focus:border-[#DC2626] focus:ring-[3px] focus:ring-[#DC2626]/20 transition">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[#A1A1AA] mb-1">Password</label>
-                        <input type="password" name="password" required class="matte-input w-full px-3 py-2 bg-[#1B1B20] border border-[#2E2E36] text-[#F4F4F6] rounded-lg focus:outline-hidden focus:border-[#DC2626] focus:ring-[3px] focus:ring-[#DC2626]/20 transition">
+                        <input type="password" name="password" required class="matte-input w-full px-3.5 py-2.5 bg-[#1B1B20] border border-[#2E2E36] text-[#F4F4F6] rounded-lg focus:outline-hidden focus:border-[#DC2626] focus:ring-[3px] focus:ring-[#DC2626]/20 transition">
                     </div>
-                    <button type="submit" class="matte-btn-primary w-full py-2.5 px-4 bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold rounded-lg transition cursor-pointer">
-                        Register
+                    <button type="submit" class="matte-btn-primary w-full py-2.5 px-4 bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold rounded-lg transition cursor-pointer inline-flex items-center justify-center gap-2">
+                        <span>Register</span>
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
                     </button>
                 </form>
 
@@ -67,5 +95,12 @@
                 </p>
             </div>
         </main>
+
+        <footer class="matte-footer bg-[#08080A] border-t border-[#1F1F26] mt-auto">
+            <div class="saas-container max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#71717A]">
+                <span>SkillHub Training Academy &bull; Enterprise Learning Management Portal</span>
+                <span class="font-mono text-[#71717A]">Student Onboarding</span>
+            </div>
+        </footer>
     </body>
 </html>
